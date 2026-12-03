@@ -1,0 +1,82 @@
+I've rebuilt the introduction so the gallery shows behind giant type, with far fewer buttons. It type-checks, figma make verify-deploy passes, and / is still static. I checked it in headless Chromium, and this is Make version 11. One caveat: someone else is also editing this repo.
+
+Concurrent edits. While I worked, another process added a diary-entry flow (diary.tsx: feelings, pottery repair, a meal, a scrapbook) and changed the app to open straight into the museum. It committed that work as "Add interactive diary journeys" (bcdb9c9), and that commit includes my edits to diary.tsx, unwoven.tsx and gallery.tsx. That flow, with its opaque beige form pages and 17 pill buttons, is what read as corporate. I restyled its entry steps and left its logic and the pottery, meal and scrapbook screens alone. If someone else is working here, tell them so we don't overwrite each other.
+
+What changed:
+
+Landing: the bordered "Your living diary" card is gone. A huge "Make room for today." now assembles over the gallery, with a quiet text link to begin. It steps aside as soon as you walk or drag.
+Gallery as background: the camera drifts slowly through the hall behind the questions. The entry steps now sit on a translucent wash instead of an opaque page.
+Fewer buttons:
+The header and the diary entry steps use plain text links with an underline that slides in.
+Each Continue/Back/Skip is a large text link with a sliding arrow.
+The feelings are now a cloud of different-sized words you press. Pressed words turn blue and underlined, and each plays a note.
+The diary's own "Back to the museum" is a text link too.
+More interactivity:
+Letters in the headings lift and tilt as your cursor passes.
+Pressing the question cycles to another one.
+Clicking the background ripples the orb.
+Typing plays notes.
+Colour is chosen by sweeping the whole room, with hue across and depth down, and click keeps it.
+Photos can be dropped anywhere on the page and land as tilted polaroids.
+Not verified:
+
+The sweep and drop interactions in the older question flow (Find the colour, the photo drop) type-check but I didn't click through them. The landing and the diary steps were checked by screenshot.
+Sound.
+The restyle covers only the first three diary steps.
+The pottery, meal and scrapbook screens still use the older beige look.
+Still open. The Pinterest links are still unreadable, so none of that aesthetic is in here. If you can attach screenshots, I'll match the mood more closely.
+
+This is SO SO solid, and I honestly see a lot of potential for it. I just want the room to feel more full, improve the transitions. Some things don't work, and some stuff feels a nit off (transparent backgrunds so it's not too readable). I need a WORKING product. Can you do that?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I fixed what I could find and verify, and I can't promise "everything works" from what I tested. It type-checks, the production build passes, / is still static, and it's committed as Make version 12. I checked it in headless Chromium, which renders slowly, so I couldn't test walking or the Deleter door.
+
+What I fixed:
+
+The Deleter. A teammate's rewrite had removed it from the museum, so the door did nothing and the button was gone. I restored it with the door on the back wall, the picker, and a "Take to The Deleter" button on each work. "Reimagine a copy" stays alongside it.
+Camera clipping. Focusing a work sometimes put the camera inside a neighbouring pedestal, with a giant disc filling the screen. It now looks for a clear spot, to the side or closer in.
+Readability.
+The diary steps sit on a mostly opaque, blurred wash, with the gallery only a soft hint behind them.
+The headline wash is stronger.
+The feeling words are darker.
+The walking hint has a backing.
+Work panels are less transparent and taller, so their buttons aren't cut off.
+Small fixes.
+The headline no longer comes back after you close an entry.
+The header spacing is tighter on phones.
+The walking hint hides while the headline is up.
+The room is fuller. I added a layer of furnishings:
+
+rugs;
+four benches;
+side tables with books and a cup;
+seven plants in three shapes;
+seven hanging lamps with soft glow;
+slowly drifting dust.
+There are also six more everyday works, so the walls fill in. Two of them, a polaroid and a clay piece, are placeholders I wrote.
+
+Transitions. Each time you open or close a studio, the Deleter, a diary entry or an exhibit, a pale cross-dissolve softens the swap. It switches off for reduced-motion settings.
+
+Checked end to end: the landing; a diary entry through pottery and placing the bowl; signing up and saving to the archive; the archive list; the sculpture and collage studios; and the Deleter opening from its button. Entry steps also look right at phone size.
+
+Not verified:
+
+Door click. The Deleter door was restored in code, but I couldn't click it at test speed. Its pickable area and the picker are the same as the version that worked before.
+Walking, sound, and the meal and scrapbook paths. I didn't test walking with W A S D in the busier room, any sound, or the meal and scrapbook diary paths.
+Beige screens. The pottery workspace, finishing step and "Open exhibit" are still the older opaque beige with green buttons, so they look different from the new entry steps.
+Phone performance. The room is much busier now. On a real GPU it should be fine, but I haven't tested a low-end phone.
+Another process is editing this repo. It added the diary flow and removed the Deleter without saying so. If that's a teammate, tell them, or we'll keep overwriting each other.
+
+The Pinterest references are still unreadable, so none of that look is in here.

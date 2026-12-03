@@ -1,0 +1,186 @@
+Implemented the priority diary flow: multi-emotion check-in, rule-based suggestions, pottery repair, cooking and a scrapbook built with the existing collage studio. Creations can be grouped in one diary entry, inspected in the museum and reimagined as copies without removing the originals.
+
+The museum now offers light, warm and dark settings and a directory as an alternative to spatial navigation. Creations remain in the current visit until the user signs in and chooses Keep in my archive.
+
+The production build and typecheck passed, and the main interactions were exercised in preview. Production-site and authenticated archive persistence checks remain incomplete. Gallery appearance lasts only for the visit, and scrapbooks currently preserve a flattened page rather than independently editable layers.
+
+I want to implement this experience in a new idea, how do I prompt Figma to do it?
+
+Here is a structure that works well for Figma Make. It separates the reusable mechanics from the new idea, which keeps the build focused.
+
+How to structure the prompt
+State the core principle first. Say what the product is and what it must not do. Make follows this more reliably than a long feature list.
+Define one user journey. Use a single linear flow with named steps.
+Use a table of "context → activity → artefact". This works as a rule set for the recommendations.
+Separate reusable mechanics from per-activity content. Describe the shared interactions once (drag and snap, hold to grow, repeated clicks to fracture, release for gravity). Then list the activities that use them.
+Limit the first build to two or three complete journeys. Say explicitly that the rest are extensible modules. This is the most important constraint.
+Say what to reuse and what to leave alone. In an existing project, name the components to keep.
+Add anti-requirements. For example: no scores, no streaks, no AI-generated art, no therapy claims.
+List acceptance checks. Describe what you will click through to confirm each journey works end to end.
+Template
+Build [product name]: [one-sentence vision].
+
+Core principle: [what drives what, and what the product must NOT do].
+
+Journey: [Step 1] → [Step 2] → [Step 3] → [Step 4]
+
+Rules (suggestions only, the user can always override):
+| Context/emotion | Activity | Resulting artefact |
+
+Shared interaction mechanics:
+- [mechanic → effect], e.g. drag fragments together → they snap
+- ...
+
+Build these journeys completely first:
+A) [persona, inputs, expected recommendation, steps, final plaque text]
+B) [same]
+
+Gallery / home space:
+- [navigation, personalisation options, accessibility alternative]
+- [how it fills up as the user creates things]
+
+Every artefact has: title, note, date, emotions, appearance, placement.
+Artefacts stay interactive afterwards. Destruction/rebuilding happens
+inside the artefact, and the original is kept until the user confirms.
+
+Do not: [scores, streaks, generated artwork, clinical language, ...]
+
+Treat other activities as modules to add later.
+Backend: store entries and artefacts per signed-in user.
+Done when: [click-through checks for A and B].
+Tips
+Iterate in layers. Prompt the shell and check-in first, then one activity at a time, then the gallery. Large single prompts tend to produce shallow versions of everything.
+Name the feel in sensory terms. Describe materials, sounds and motion, such as "gold seams", "steam rising" or "paper tearing". Avoid generic words like "modern" or "clean".
+Call out backend needs. Ask for per-user saved artefacts so Make sets up a database and sign-in.
+Attach references. If you have a Figma design or images, attach them. Make will follow their visual language.
+Ask for verification. End with "walk through journey A and B and fix anything broken."
+If you tell me the new idea, I can write the full prompt for it.
+
+Can I get the code for "How are you feeling today?"
+
+
+Here is the current check-in code in src/components/loom/diary.tsx. It has three parts: the feelings list, the state, and the screen.
+
+1. Feelings list (top of the file, line 12)
+
+const feelings = [
+  'Sad', 'Tired', 'Hungry', 'Overwhelmed', 'Happy', 'Romantic', 'In love',
+  'Enthusiastic', 'Hopeful', 'Anxious', 'Confused', 'Angry', 'Calm',
+  'Grateful', 'Lonely', 'Nostalgic', 'Proud',
+]
+2. State and recommendation rules (inside DiaryJourney)
+
+const [step, setStep] = useState<'feelings' | 'context' | 'choose' | 'workspace' | 'finish'>('feelings')
+const [emotions, setEmotions] = useState<string[]>([])
+const [context, setContext] = useState('')
+
+// Each activity has a `tags` list of emotions. An activity is suggested
+// if any of its tags match a selected emotion.
+const recommended = activities.filter(
+  (a) =>
+    a.tags.some((tag) => emotions.includes(tag)) ||
+    (a.id === 'scrapbook' && /date|love|romanc/i.test(context)),
+)
+3. The check-in screen
+
+<h1 className="question max-w-[48rem]">
+  <Assemble key={step} text="How are you feeling today?" />
+</h1>
+<p className="mt-6 max-w-sm text-[15px] leading-7 text-[#777a70]">
+  There is room for all of it. Choose as many feelings as you like, even the
+  ones that seem to contradict each other.
+</p>
+
+<p className="mb-4 text-xs uppercase tracking-[.14em] text-[#85877c]">
+  Select all that resonate
+</p>
+<div className="flex flex-wrap items-baseline gap-x-7 gap-y-3" role="group" aria-label="Feelings">
+  {feelings.map((feeling, n) => (
+    <button
+      key={feeling}
+      type="button"
+      aria-pressed={emotions.includes(feeling)}
+      onClick={() => {
+        audio.note((n * 3) % 10) // a soft note on each tap
+        setEmotions((list) =>
+          list.includes(feeling)
+            ? list.filter((x) => x !== feeling)
+            : [...list, feeling],
+        )
+      }}
+      className="feel"
+      style={{ fontSize: `${[1.6, 2.3, 1.8, 2.9, 2.1, 2.5][n % 6]}rem` }}
+    >
+      {feeling}
+    </button>
+  ))}
+</div>
+
+<Go onClick={() => setStep('context')}>Continue</Go>
+A few things to know if you reuse it:
+
+Dependencies: Assemble comes from ./intro, audio from @/lib/audio, and Go is a button component defined in the project.
+Styles: .feel, .question and .answer are classes in src/app/(frontend)/styles.css. Without them the feelings won't look the same.
+Layout: the varied font sizes make the feelings read as a loose word cloud rather than a row of chips.
+Accessibility: the buttons use aria-pressed, so multiple selections are announced.
+The Assemble and Question components are in src/components/loom/intro.tsx. I can also paste the .feel styles or the next step (the "What happened today?" screen) if you want them.
+
+I like the tiny interactions, like the text when it's hovered, or like walking through the gallery. Using what you did here, how do I prompt it properly?
+
+The interactions you like share one trait: each is a specific behaviour with a trigger, a response and a feel. They aren't a "style" you can name. Prompts that describe them that way get good results.
+
+What the existing interactions have in common
+Interaction in the app	What made it prompt-able
+Question text where letters drift in and settle	A defined motion: each letter starts scattered and blurred, then settles into place in sequence
+Feelings sized differently, with a soft note on tap	A sensory pairing: visual variation plus a sound on each selection
+Walking the gallery with WASD, mouse look and click-to-step-up	A real spatial model: first-person camera, collision, fog, and a camera that moves toward the selected work
+Works responding to the cursor (peel, knead, push apart)	The input is mapped to a material behaviour
+The formula for each interaction
+Write each one as Trigger → response → feel → fallback:
+
+[Element]: when the user [hovers / presses and holds / drags / arrives],
+[what physically changes: position, scale, blur, colour, sound],
+it should feel [adjective tied to a material or physical behaviour].
+It should settle with [easing/spring], not snap.
+Respect reduced motion by [simpler alternative].
+Examples:
+
+"On hover, each feeling word lifts slightly and sharpens from a soft blur. On press, it plays a quiet pentatonic note and stays marked as selected."
+"Page headings assemble letter by letter, each starting scattered and blurred and settling in a slight stagger. This plays once per step."
+"When a visitor hovers over a framed work in the gallery, a small label with its title appears near the bottom. Clicking moves the camera smoothly to stand in front of it."
+Prompting the gallery walk
+For spatial experiences, describe the camera, controls and world together:
+
+A first-person museum built in three.js.
+Controls: WASD/arrow keys to walk, drag or pointer-lock to look,
+click the floor to walk there, click a work to step up to it.
+Also provide an accessible alternative: a list of works that moves
+the camera to each one.
+World: fog that clears as the room reveals, soft footsteps and
+ambient sound with a mute/volume control, collision with pedestals.
+Artefacts respond to the cursor once focused.
+Tips
+Name the material or physical metaphor. "Paper tearing", "clay kneading" and "elastic settling" give the model more to work with than "smooth animation".
+Always pair motion with sound (even a single tone) and say when it should stay silent.
+Specify timing words: "slow", "staggered", "settles over about a second", "only on first load".
+Ask for restraint: "one signature interaction per screen, everything else quiet." This stops it from adding effects everywhere.
+Add accessibility in the same sentence: keyboard alternatives, prefers-reduced-motion, and clear focus states.
+Iterate one interaction at a time. After a build, say what to adjust in feel terms: "the hover is too snappy; make it ease out and add a slight delay".
+Point at what exists. In this project you can say "use the same letter-assemble effect as the question headings" or "match the gallery's hover label."
+A reusable prompt
+Build [new product]. Keep the interface calm and typographic, with
+one signature micro-interaction per screen.
+
+Signature interactions:
+1. Headings: letters drift in scattered and blurred, then settle
+   in a staggered sequence (once per step).
+2. Choices: each option varies in size; hover lifts and sharpens it;
+   selection plays a soft note and marks it with [mark].
+3. Spatial view: first-person walking (WASD, mouse look, click-to-walk),
+   with a list-based alternative; hovering a work shows its title.
+4. Objects: [cursor/drag/hold] changes the material in a [physical way].
+
+Audio: ambient bed, footsteps, material sounds, mute and volume control.
+Accessibility: keyboard paths, reduced-motion fallbacks, visible focus.
+Avoid: gratuitous animation, scores, popups that interrupt the flow.
+If you tell me which interactions you want to carry over, I can turn them into a prompt for that specific idea.

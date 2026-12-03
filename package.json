@@ -1,0 +1,40 @@
+{
+  "name": "seo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "playwright test",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "format": "prettier --write src index.html README.md"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@babel/generator": "7.28.5",
+    "@babel/parser": "7.28.5",
+    "@babel/traverse": "7.28.5",
+    "@babel/types": "7.28.5",
+    "@playwright/test": "1.57.0",
+    "@vitejs/plugin-react": "5.1.1",
+    "prettier": "3.7.4",
+    "vite": "7.2.4",
+    "tailwindcss": "4.1.17",
+    "@tailwindcss/vite": "4.1.17"
+  },
+  "overrides": {
+    "@babel/parser": "7.28.5",
+    "@babel/generator": "7.28.5",
+    "@babel/traverse": "7.28.5",
+    "@babel/types": "7.28.5",
+    "@babel/helper-string-parser": "7.27.1",
+    "@babel/helper-validator-identifier": "7.28.5",
+    "rollup": "4.52.5"
+  }
+}

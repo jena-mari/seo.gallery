@@ -1,0 +1,7 @@
+{
+  "folders": [{ "name": "Seo", "path": "." }],
+  "settings": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+  },
+}
